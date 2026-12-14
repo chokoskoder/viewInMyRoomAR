@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>View on your wall</title>
+  <meta name="description" content="See this painting on your own wall at its real size.">
+  <link rel="stylesheet" href="ar.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.2.0/dist/model-viewer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+  <script src="ar.js" defer></script>
+</head>
+<body>
+  <main class="page" id="page" data-state="loading">
+    <header class="info">
+      <h1 id="title">Loading…</h1>
+      <p id="artist" class="artist" hidden></p>
+      <p id="size" class="size"></p>
+    </header>
+
+    <model-viewer
+      id="viewer"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      ar-placement="wall"
+      ar-scale="fixed"
+      camera-controls
+      disable-pan
+      interaction-prompt="none"
+      tone-mapping="neutral"
+      shadow-intensity="0"
+      min-camera-orbit="-60deg 30deg auto"
+      max-camera-orbit="60deg 150deg auto"
+      camera-orbit="0deg 90deg auto"
+      loading="eager"
+      reveal="auto">
+      <!-- Hide model-viewer's built-in AR button; we use our own below. -->
+      <span slot="ar-button" hidden></span>
+    </model-viewer>
+
+    <!-- Phone with AR -->
+    <section class="panel" id="ar-panel" hidden>
+      <p class="hint">Point your camera at the wall. Edges, switches or frames help it lock on.</p>
+      <button class="btn primary" id="ar-button" type="button">View on your wall</button>
+      <p class="fine" id="ar-error" hidden>AR couldn't start. Try again, or move to a brighter spot with more detail on the wall.</p>
+    </section>
+
+    <!-- Phone without AR -->
+    <section class="panel" id="no-ar-panel" hidden>
+      <p>This phone doesn't support AR, but you can still turn the painting around above to look at it.</p>
+    </section>
+
+    <!-- Instagram / Facebook / WhatsApp etc. -->
+    <section class="panel notice" id="in-app-panel" hidden>
+      <p><strong>Open in <span id="browser-name">your browser</span> to use AR.</strong>
+        In-app browsers like Instagram's can't open the camera view.</p>
+      <div class="row">
+        <button class="btn primary" id="copy-link" type="button">Copy link</button>
+        <a class="btn" id="open-chrome" hidden>Open in Chrome</a>
+      </div>
+      <p class="fine" id="in-app-steps">Or tap ••• and choose “Open in browser”.</p>
+    </section>
+
+    <!-- Desktop -->
+    <section class="panel desktop" id="desktop-panel" hidden>
+      <div id="qr" class="qr" aria-label="QR code linking to this page"></div>
+      <div>
+        <p><strong>See it on your wall</strong></p>
+        <p>Scan this with your phone's camera to place the painting on your wall at its real size.</p>
+        <button class="btn" id="copy-link-desktop" type="button">Copy link</button>
+      </div>
+    </section>
+
+    <!-- Unknown / missing id -->
+    <section class="panel" id="error-panel" hidden>
+      <p id="error-message">We couldn't find that painting.</p>
+      <a class="btn primary shop-link" href="#">Back to the shop</a>
+    </section>
+
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

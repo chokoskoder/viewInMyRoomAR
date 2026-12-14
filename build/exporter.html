@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- Loaded by build.mjs in headless Chromium. Exposes window.exportPainting(). -->
+<meta charset="utf-8">
+<script type="importmap">
+  { "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+  import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
+
+  // Both exporters re-encode textures with canvas.toBlob() and no quality argument.
+  // Inject our own JPEG quality so build.mjs can step it down to hit the size budget.
+  let jpegQuality = 0.9;
+  const toBlob = HTMLCanvasElement.prototype.toBlob;
+  HTMLCanvasElement.prototype.toBlob = function (cb, type, quality) {
+    return toBlob.call(this, cb, type, type === 'image/jpeg' ? jpegQuality : quality);
+  };
+
+  async function loadTexture(jpegBase64) {
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + jpegBase64;
+    await img.decode();
+    const texture = new THREE.Texture(img);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.userData.mimeType = 'image/jpeg';
+    texture.needsUpdate = true;
+    return texture;
+  }
+
+  // A single plane facing +Z, centred on the origin, so the back sits on the wall (z = 0).
+  function paintingMesh(name, widthM, heightM, material) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(widthM, heightM), material);
+    mesh.name = name;
+    return mesh;
+  }
+
+  function toBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  }
+
+  window.exportPainting = async ({ name, widthM, heightM, jpegBase64, quality, maxTexturePx }) => {
+    jpegQuality = quality;
+    const texture = await loadTexture(jpegBase64);
+
+    // GLB: MeshBasicMaterial is written as KHR_materials_unlit.
+    const glbScene = new THREE.Scene();
+    glbScene.add(paintingMesh(name, widthM, heightM, new THREE.MeshBasicMaterial({ map: texture })));
+    const glb = await new GLTFExporter().parseAsync(glbScene, { binary: true, maxTextureSize: maxTexturePx });
+
+    // USDZ: UsdPreviewSurface has no unlit mode. Black diffuse + the image as emission
+    // is the closest equivalent: scene lighting can't tint or darken the painting.
+    const usdMaterial = new THREE.MeshStandardMaterial({
+      color: 0x000000,
+      emissive: 0xffffff,
+      emissiveMap: texture,
+      roughness: 1,
+      metalness: 0,
+    });
+    const usdScene = new THREE.Scene();
+    usdScene.add(paintingMesh(name, widthM, heightM, usdMaterial));
+    const usdz = await new USDZExporter().parseAsync(usdScene, {
+      ar: { anchoring: { type: 'plane' }, planeAnchoring: { alignment: 'vertical' } },
+      quickLookCompatible: true,
+      maxTextureSize: maxTexturePx,
+    });
+
+    return { glb: toBase64(glb), usdz: toBase64(usdz) };
+  };
+
+  window.exporterReady = true;
+</script>

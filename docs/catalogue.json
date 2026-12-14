@@ -1,0 +1,57 @@
+{
+  "paintings": {
+    "test-grid": {
+      "title": "Test Grid",
+      "widthIn": 36,
+      "heightIn": 30,
+      "glb": "models/test-grid.glb?v=ee382af1ac",
+      "usdz": "models/test-grid.usdz?v=ee382af1ac",
+      "poster": "posters/test-grid.webp?v=ee382af1ac"
+    },
+    "jagmohan-bangani-untitled": {
+      "title": "Untitled",
+      "artist": "Jagmohan Bangani",
+      "widthIn": 36,
+      "heightIn": 30,
+      "glb": "models/jagmohan-bangani-untitled.glb?v=dbb22b0b8f",
+      "usdz": "models/jagmohan-bangani-untitled.usdz?v=dbb22b0b8f",
+      "poster": "posters/jagmohan-bangani-untitled.webp?v=dbb22b0b8f"
+    },
+    "lokanath-pradhan-fox-i": {
+      "title": "Fox-I",
+      "artist": "Lokanath Pradhan",
+      "widthIn": 48,
+      "heightIn": 48,
+      "glb": "models/lokanath-pradhan-fox-i.glb?v=ef68250ff7",
+      "usdz": "models/lokanath-pradhan-fox-i.usdz?v=ef68250ff7",
+      "poster": "posters/lokanath-pradhan-fox-i.webp?v=ef68250ff7"
+    },
+    "manoj-mohanty-untitled": {
+      "title": "Untitled",
+      "artist": "Manoj Mohanty",
+      "widthIn": 48,
+      "heightIn": 36,
+      "glb": "models/manoj-mohanty-untitled.glb?v=3210ad26f6",
+      "usdz": "models/manoj-mohanty-untitled.usdz?v=3210ad26f6",
+      "poster": "posters/manoj-mohanty-untitled.webp?v=3210ad26f6"
+    },
+    "mantu-das-dan-dare-s-guift-to-an-indian": {
+      "title": "Dan Dare's Guift to an Indian",
+      "artist": "Mantu Das",
+      "widthIn": 48,
+      "heightIn": 48,
+      "glb": "models/mantu-das-dan-dare-s-guift-to-an-indian.glb?v=82f3a49d5a",
+      "usdz": "models/mantu-das-dan-dare-s-guift-to-an-indian.usdz?v=82f3a49d5a",
+      "poster": "posters/mantu-das-dan-dare-s-guift-to-an-indian.webp?v=82f3a49d5a"
+    },
+    "vijay-kumar-untitled": {
+      "title": "Untitled",
+      "artist": "Vijay Kumar",
+      "widthIn": 14,
+      "heightIn": 18,
+      "glb": "models/vijay-kumar-untitled.glb?v=5b116eec50",
+      "usdz": "models/vijay-kumar-untitled.usdz?v=5b116eec50",
+      "poster": "posters/vijay-kumar-untitled.webp?v=5b116eec50"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "view-in-my-room-ar",
+  "version": "1.0.0",
+  "description": "Generates wall-scale AR models (GLB + USDZ) of paintings and a static AR viewer page.",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "validate": "node build/validate.mjs",
+    "serve": "node build/serve.mjs",
+    "setup": "playwright install chromium"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chokoskoder/viewInMyRoomAR.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/chokoskoder/viewInMyRoomAR/issues"
+  },
+  "homepage": "https://github.com/chokoskoder/viewInMyRoomAR#readme",
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  },
+  "private": true
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "slug": "test-grid",
+    "title": "Test Grid",
+    "widthIn": 36,
+    "heightIn": 30,
+    "image": "test-grid.jpg"
+  },
+  {
+    "slug": "jagmohan-bangani-untitled",
+    "title": "Untitled",
+    "artist": "Jagmohan Bangani",
+    "widthIn": 36,
+    "heightIn": 30,
+    "image": "jagmohan-bangani-untitled.jpg",
+    "medium": "acrylic on canvas",
+    "sourceRow": 2
+  },
+  {
+    "slug": "lokanath-pradhan-fox-i",
+    "title": "Fox-I",
+    "artist": "Lokanath Pradhan",
+    "widthIn": 48,
+    "heightIn": 48,
+    "image": "lokanath-pradhan-fox-i.jpg",
+    "medium": "woodcut block",
+    "sourceRow": 5
+  },
+  {
+    "slug": "manoj-mohanty-untitled",
+    "title": "Untitled",
+    "artist": "Manoj Mohanty",
+    "widthIn": 48,
+    "heightIn": 36,
+    "image": "manoj-mohanty-untitled.jpg",
+    "medium": "Mixed Media on canvas",
+    "sourceRow": 8
+  },
+  {
+    "slug": "mantu-das-dan-dare-s-guift-to-an-indian",
+    "title": "Dan Dare's Guift to an Indian",
+    "artist": "Mantu Das",
+    "widthIn": 48,
+    "heightIn": 48,
+    "image": "mantu-das-dan-dare-s-guift-to-an-indian.jpg",
+    "medium": "Acrylic on canvas",
+    "sourceRow": 21
+  },
+  {
+    "slug": "vijay-kumar-untitled",
+    "title": "Untitled",
+    "artist": "Vijay Kumar",
+    "widthIn": 14,
+    "heightIn": 18,
+    "image": "vijay-kumar-untitled.jpg",
+    "medium": "Acrylic on canvas",
+    "sourceRow": 33
+  }
+]
