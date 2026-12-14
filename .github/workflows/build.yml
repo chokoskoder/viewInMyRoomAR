@@ -1,0 +1,62 @@
+name: Build AR models
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'paintings/**'
+      - 'build/**'
+      - 'site/**'
+      - 'package*.json'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Rebuild every painting (ignore cache)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+
+      # docs/build-cache.json (committed) lets unchanged paintings be skipped.
+      - name: Build
+        run: npm run build
+        env:
+          FORCE: ${{ inputs.force && '1' || '' }}
+
+      - name: Validate
+        run: npm run validate
+
+      # Commits the generated models back to main. docs/ isn't in the trigger paths, so this doesn't loop.
+      - name: Commit docs/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+          else
+            git commit -m "Build AR models for ${GITHUB_SHA::7}"
+            git push
+          fi
