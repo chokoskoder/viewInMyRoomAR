@@ -1,7 +1,8 @@
 // Checks every built painting in docs/: npm run validate
 //  - GLB, USDZ and poster exist; GLB and USDZ are under the size limit
-//  - model width/height match paintings.json within 1 mm, and the model is flat at z = 0
+//  - model width/height match paintings.json within 1 mm, and the model is flat on the wall plane
 //  - GLB uses KHR_materials_unlit; USDZ is metres, Y-up, wall-anchored, 64-byte aligned
+//  - USDZ faces +Y with the image top towards -Z (what Quick Look's vertical anchoring expects)
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -22,14 +23,23 @@ function extentOf(points) {
   return { min, max, size: max.map((v, i) => v - min[i]) };
 }
 
-function checkExtent(errors, label, extent, widthM, heightM) {
-  const [w, h, d] = extent.size;
+// axes: which coordinate holds the painting's width, its height, and the wall normal.
+const GLB_AXES = { width: 0, height: 1, normal: 2 };   // upright, facing +Z
+const USDZ_AXES = { width: 0, height: 2, normal: 1 };  // lying in XZ, facing +Y
+
+function checkExtent(errors, label, extent, widthM, heightM, axes) {
+  const w = extent.size[axes.width];
+  const h = extent.size[axes.height];
+  const n = axes.normal;
   if (Math.abs(w - widthM) > SIZE_TOLERANCE_M) errors.push(`${label} width ${mm(w)} ≠ ${mm(widthM)}`);
   if (Math.abs(h - heightM) > SIZE_TOLERANCE_M) errors.push(`${label} height ${mm(h)} ≠ ${mm(heightM)}`);
-  if (d > SIZE_TOLERANCE_M || Math.abs(extent.min[2]) > SIZE_TOLERANCE_M) {
-    errors.push(`${label} is not flat on the wall plane (z ${mm(extent.min[2])}…${mm(extent.max[2])})`);
+  if (extent.size[n] > SIZE_TOLERANCE_M || Math.abs(extent.min[n]) > SIZE_TOLERANCE_M) {
+    errors.push(`${label} is not flat on the wall plane (${'xyz'[n]} ${mm(extent.min[n])}…${mm(extent.max[n])})`);
   }
 }
+
+// USD "(a, b, c), (d, e, f)" → [[a, b, c], [d, e, f]]
+const tuples = (list) => [...list.matchAll(/\(([^)]*)\)/g)].map(([, t]) => t.split(',').map(Number));
 
 function checkGlb(errors, buf, widthM, heightM) {
   if (buf.toString('ascii', 0, 4) !== 'glTF') return errors.push('GLB: bad magic');
@@ -42,7 +52,7 @@ function checkGlb(errors, buf, widthM, heightM) {
   }
   const positions = json.meshes.flatMap((m) => m.primitives.map((p) => json.accessors[p.attributes.POSITION]));
   const corners = positions.flatMap((a) => [a.min, a.max]);
-  checkExtent(errors, 'GLB', extentOf(corners), widthM, heightM);
+  checkExtent(errors, 'GLB', extentOf(corners), widthM, heightM, GLB_AXES);
 
   if (!json.extensionsUsed?.includes('KHR_materials_unlit')) errors.push('GLB: material is not KHR_materials_unlit');
   if (json.extensionsRequired?.length) errors.push(`GLB: requires extensions ${json.extensionsRequired.join(', ')}`);
@@ -81,12 +91,21 @@ function checkUsdz(errors, buf, widthM, heightM) {
   }
   if (!names.some((n) => /^textures\/.+\.(jpg|png)$/.test(n))) errors.push('USDZ: no JPEG/PNG texture');
 
-  const points = names
-    .filter((n) => n.endsWith('.usda'))
-    .flatMap((n) => [...strFromU8(files[n]).matchAll(/point3f\[\] points = \[([^\]]*)\]/g)])
-    .flatMap(([, list]) => [...list.matchAll(/\(([^)]*)\)/g)].map(([, p]) => p.split(',').map(Number)));
+  const meshes = names.filter((n) => n.endsWith('.usda')).map((n) => strFromU8(files[n]));
+  const field = (re) => meshes.flatMap((m) => [...m.matchAll(re)]).flatMap(([, list]) => tuples(list));
+  const points = field(/point3f\[\] points = \[([^\]]*)\]/g);
+  const normals = field(/normal3f\[\] normals = \[([^\]]*)\]/g);
+  const st = field(/texCoord2f\[\] primvars:st = \[([^\]]*)\]/g);
   if (!points.length) return errors.push('USDZ: no geometry points found');
-  checkExtent(errors, 'USDZ', extentOf(points), widthM, heightM);
+  checkExtent(errors, 'USDZ', extentOf(points), widthM, heightM, USDZ_AXES);
+
+  // Orientation: facing into the room (+Y) and upright (image top, st v = 0 after three's flipY, at -Z).
+  if (!normals.length || normals.some(([x, y, z]) => Math.abs(x) > 1e-3 || Math.abs(y - 1) > 1e-3 || Math.abs(z) > 1e-3)) {
+    errors.push('USDZ: normals must all be +Y (facing out of the wall)');
+  }
+  if (st.length !== points.length || points.some((p, i) => (st[i][1] < 0.5) !== (p[2] < 0))) {
+    errors.push('USDZ: image is not upright (top edge must be at -Z)');
+  }
 }
 
 async function main() {

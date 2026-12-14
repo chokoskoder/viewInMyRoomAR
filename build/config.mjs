@@ -25,4 +25,4 @@ export const SIZE_TOLERANCE_M = 0.001;
 export const POSTER_PX = 1024;
 
 // Bump this whenever the model output changes, so every painting gets rebuilt.
-export const BUILD_VERSION = 1;
+export const BUILD_VERSION = 2;

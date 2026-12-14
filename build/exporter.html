@@ -62,8 +62,13 @@
       roughness: 1,
       metalness: 0,
     });
+    // Quick Look's vertical anchoring treats content +Y as the wall normal (pointing into the room),
+    // so the painting must lie in the XZ plane facing +Y, with the top of the image towards -Z.
+    // Authored upright (facing +Z) it shows up edge-on, facing the floor.
+    const usdMesh = paintingMesh(name, widthM, heightM, usdMaterial);
+    usdMesh.geometry.rotateX(-Math.PI / 2);
     const usdScene = new THREE.Scene();
-    usdScene.add(paintingMesh(name, widthM, heightM, usdMaterial));
+    usdScene.add(usdMesh);
     const usdz = await new USDZExporter().parseAsync(usdScene, {
       ar: { anchoring: { type: 'plane' }, planeAnchoring: { alignment: 'vertical' } },
       quickLookCompatible: true,
